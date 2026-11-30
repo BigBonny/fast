@@ -31,4 +31,20 @@ void main() {
     AppForeground.update(AppLifecycleState.resumed);
     expect(AppForeground.isActive, isTrue);
   });
+
+  test('a real background round trip is reported once, on resumed', () {
+    AppForeground.update(AppLifecycleState.resumed);
+    final returns = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+      // Control centre: no background visit, no refresh.
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].map(AppForeground.update).toList();
+    expect(returns, [false, false, false, false, false, true, false, false]);
+  });
 }
