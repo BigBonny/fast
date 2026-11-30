@@ -14,9 +14,20 @@ class AppForeground {
 
   /// `inactive` is a transient state (control centre, system sheets,
   /// PaymentSheet) and still counts as foreground.
-  static void update(AppLifecycleState state) {
+  ///
+  /// Returns true when this is a return from the background. Flutter goes
+  /// paused -> hidden -> inactive -> resumed, so the background visit is
+  /// remembered across the `inactive` step.
+  static bool update(AppLifecycleState state) {
     _active =
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
+    if (!_active) _wasBackgrounded = true;
+    if (state != AppLifecycleState.resumed) return false;
+    final returned = _wasBackgrounded;
+    _wasBackgrounded = false;
+    return returned;
   }
+
+  static bool _wasBackgrounded = false;
 }

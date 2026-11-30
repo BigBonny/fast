@@ -192,13 +192,12 @@ class _FASTAppState extends State<FASTApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final wasActive = AppForeground.isActive;
-    AppForeground.update(state);
+    final returned = AppForeground.update(state);
     if (state == AppLifecycleState.resumed) {
       context.read<FASTProvider>().refreshAutoTheme();
       _handleStripeReturn();
       // Polling was skipped while in the background: catch up at once.
-      if (!wasActive) {
+      if (returned) {
         context.read<FASTProvider>().onAppResumed();
         context.read<RestoProvider>().onAppResumed();
       }
